@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Atmos Atlas — Live Weather Telemetry Explorer</title>
+    <meta
+      name="description"
+      content="Explore live global weather conditions and multi-day forecasts via the Open-Meteo API using validated search, AbortController cancellation, and accessible CSS Grid cards."
+    />
+    <meta property="og:title" content="Atmos Atlas — Live Weather Telemetry Explorer" />
+    <meta
+      property="og:description"
+      content="Explore live global weather conditions and multi-day forecasts via the Open-Meteo API."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-wordmark" id="top">Atmos Atlas</a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#search-section" class="nav-link">Query</a>
+          <a href="#results-section" class="nav-link">Stations</a>
+          <a href="#presets-section" class="nav-link">Presets</a>
+          <a href="#reference-section" class="nav-link">Validation</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="unit-toggle-btn"
+            class="btn btn-primary"
+            aria-pressed="false"
+          >
+            Switch to °F
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container main-layout">
+      <section class="hero-section" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <p class="hero-kicker">Open-Meteo Public Telemetry · Real-Time Forecast</p>
+          <h1 id="hero-heading" class="hero-title">
+            Global atmospheric conditions, validated before every fetch.
+          </h1>
+          <p class="hero-subtitle">
+            Query worldwide meteorological stations by city name or exact geographic
+            coordinates. Every request enforces client-side validation, supports instant
+            cancellation, and renders safely through DocumentFragment nodes.
+          </p>
+        </div>
+      </section>
+
+      <section
+        id="search-section"
+        class="query-panel"
+        aria-labelledby="query-heading"
+      >
+        <div class="query-panel-head">
+          <h2 id="query-heading" class="section-heading">Station Query</h2>
+          <div class="mode-switch" role="tablist" aria-label="Search mode">
+            <button
+              type="button"
+              role="tab"
+              id="mode-city-tab"
+              class="mode-tab is-active"
+              aria-selected="true"
+              aria-controls="city-fields"
+              data-mode="city"
+            >
+              City Search
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="mode-coords-tab"
+              class="mode-tab"
+              aria-selected="false"
+              aria-controls="coords-fields"
+              data-mode="coords"
+            >
+              Coordinates
+            </button>
+          </div>
+        </div>
+
+        <form id="weather-form" class="query-form" novalidate>
+          <div id="city-fields" class="field-group-grid" role="tabpanel" aria-labelledby="mode-city-tab">
+            <div class="field-control field-span-wide">
+              <label for="city-input" class="field-label">City or Location Name</label>
+              <input
+                id="city-input"
+                name="city"
+                type="text"
+                class="text-input"
+                placeholder="e.g., Tokyo, Reykjavik, Zurich"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="city-hint"
+                aria-invalid="false"
+              />
+              <p id="city-hint" class="field-hint">
+                2–60 characters. Letters, spaces, hyphens, apostrophes, periods, and commas only.
+              </p>
+            </div>
+
+            <div class="field-control">
+              <label for="limit-input" class="field-label">Max Stations (1–12)</label>
+              <input
+                id="limit-input"
+                name="limit"
+                type="number"
+                class="text-input mono-input"
+                min="1"
+                max="12"
+                step="1"
+                value="6"
+                aria-describedby="limit-hint"
+                aria-invalid="false"
+              />
+              <p id="limit-hint" class="field-hint">Integer between 1 and 12.</p>
+            </div>
+          </div>
+
+          <div
+            id="coords-fields"
+            class="field-group-grid is-hidden"
+            role="tabpanel"
+            aria-labelledby="mode-coords-tab"
+          >
+            <div class="field-control">
+              <label for="lat-input" class="field-label">Latitude (-90 to 90)</label>
+              <input
+                id="lat-input"
+                name="latitude"
+                type="number"
+                class="text-input mono-input"
+                min="-90"
+                max="90"
+                step="any"
+                placeholder="35.6762"
+                aria-describedby="lat-hint"
+                aria-invalid="false"
+              />
+              <p id="lat-hint" class="field-hint">Decimal degrees from -90 to +90.</p>
+            </div>
+
+            <div class="field-control">
+              <label for="lon-input" class="field-label">Longitude (-180 to 180)</label>
+              <input
+                id="lon-input"
+                name="longitude"
+                type="number"
+                class="text-input mono-input"
+                min="-180"
+                max="180"
+                step="any"
+                placeholder="139.6503"
+                aria-describedby="lon-hint"
+                aria-invalid="false"
+              />
+              <p id="lon-hint" class="field-hint">Decimal degrees from -180 to +180.</p>
+            </div>
+
+            <div class="field-control">
+              <label for="days-input" class="field-label">Forecast Horizon (1–14 days)</label>
+              <input
+                id="days-input"
+                name="days"
+                type="number"
+                class="text-input mono-input"
+                min="1"
+                max="14"
+                step="1"
+                value="5"
+                aria-describedby="days-hint"
+                aria-invalid="false"
+              />
+              <p id="days-hint" class="field-hint">Daily outlook between 1 and 14 days.</p>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              Fetch Weather
+            </button>
+            <button
+              type="button"
+              id="cancel-btn"
+              class="btn btn-secondary is-hidden"
+            >
+              Cancel Request
+            </button>
+            <button type="button" id="clear-btn" class="btn btn-ghost">
+              Clear
+            </button>
+          </div>
+
+          <div
+            id="validation-alert"
+            class="alert-banner is-hidden"
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+          ></div>
+        </form>
+
+        <div id="presets-section" class="presets-bar" aria-label="Sample queries">
+          <span class="presets-label">Quick Queries:</span>
+          <div class="presets-list">
+            <button type="button" class="preset-btn" data-preset-city="Reykjavik">
+              Reykjavik
+            </button>
+            <button type="button" class="preset-btn" data-preset-city="Tokyo">
+              Tokyo
+            </button>
+            <button type="button" class="preset-btn" data-preset-city="Zurich">
+              Zurich
+            </button>
+            <button type="button" class="preset-btn" data-preset-city="Nairobi">
+              Nairobi
+            </button>
+            <button
+              type="button"
+              class="preset-btn"
+              data-preset-lat="64.1466"
+              data-preset-lon="-21.9426"
+            >
+              64.15°N, 21.94°W
+            </button>
+            <button type="button" class="preset-btn" data-preset-city="Zyxwvutland">
+              Test 404 Query
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results-section" class="results-section" aria-labelledby="results-heading">
+        <div class="results-header">
+          <div>
+            <h2 id="results-heading" class="section-heading">Atmospheric Stations</h2>
+            <p
+              id="status-live"
+              class="status-line"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              Ready to query Open-Meteo stations.
+            </p>
+          </div>
+          <p id="results-meta" class="results-meta"></p>
+        </div>
+
+        <div id="state-panel" class="state-panel is-hidden" aria-live="polite"></div>
+
+        <div id="results-grid" class="cards-grid" aria-busy="false"></div>
+      </section>
+
+      <section id="reference-section" class="reference-section" aria-labelledby="reference-heading">
+        <h2 id="reference-heading" class="section-heading">Input Validation &amp; Request Rules</h2>
+        <div class="rules-grid">
+          <article class="rule-card">
+            <h3 class="rule-title">City Query Rules</h3>
+            <p class="rule-body">
+              Rejects empty or whitespace-only inputs, strings shorter than 2 characters or longer
+              than 60 characters, and symbols or numbers outside Unicode letters, spaces, hyphens,
+              apostrophes, periods, and commas.
+            </p>
+          </article>
+          <article class="rule-card">
+            <h3 class="rule-title">Range Boundaries</h3>
+            <p class="rule-body">
+              Max station count must be an integer from 1 to 12. Coordinate mode enforces finite
+              latitude (-90 to 90), finite longitude (-180 to 180), and forecast horizon (1 to 14
+              days).
+            </p>
+          </article>
+          <article class="rule-card">
+            <h3 class="rule-title">Abort &amp; Error Recovery</h3>
+            <p class="rule-body">
+              Active requests use AbortController to cancel stale or user-aborted fetches cleanly,
+              separating HTTP 404/no-results, API parameter errors, and offline network failures.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-note">
+          Atmos Atlas · Data sourced live from Open-Meteo Geocoding &amp; Weather Forecast APIs.
+        </p>
+        <p class="footer-note">
+          Built with semantic HTML5, CSS3 Grid, and Vanilla JavaScript.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

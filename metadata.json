@@ -1,0 +1,6 @@
+{
+  "name": "Atmos Atlas",
+  "description": "Level 2 HTML5, CSS3, and Vanilla JavaScript weather telemetry explorer powered by the Open-Meteo API with strict input validation, AbortController cancellation, and safe DocumentFragment DOM rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
