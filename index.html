@@ -3,22 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Atmos Atlas — Live Weather Telemetry Explorer</title>
+    <title>Rick and Morty Character Explorer</title>
     <meta
       name="description"
-      content="Explore live global weather conditions and multi-day forecasts via the Open-Meteo API using validated search, AbortController cancellation, and accessible CSS Grid cards."
+      content="Explore characters from the public Rick and Morty API using validated search, status filtering, AbortController request cancellation, and responsive CSS Grid cards."
     />
-    <meta property="og:title" content="Atmos Atlas — Live Weather Telemetry Explorer" />
+    <meta property="og:title" content="Rick and Morty Character Explorer" />
     <meta
       property="og:description"
-      content="Explore live global weather conditions and multi-day forecasts via the Open-Meteo API."
+      content="Search and filter Rick and Morty characters with client-side validation, AbortController cancellation, and safe DOM rendering."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./src/styles.css" />
@@ -26,25 +26,20 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <header class="site-header">
+    <header class="site-header" id="top">
       <div class="container header-inner">
-        <a href="#top" class="brand-wordmark" id="top">Atmos Atlas</a>
+        <a href="#top" class="brand-wordmark">Rick &amp; Morty Explorer</a>
 
         <nav class="site-nav" aria-label="Primary navigation">
-          <a href="#search-section" class="nav-link">Query</a>
-          <a href="#results-section" class="nav-link">Stations</a>
-          <a href="#presets-section" class="nav-link">Presets</a>
-          <a href="#reference-section" class="nav-link">Validation</a>
+          <a href="#search-section" class="nav-link">Search</a>
+          <a href="#results-section" class="nav-link">Characters</a>
+          <a href="#rules-section" class="nav-link">Validation</a>
+          <a href="#footer-section" class="nav-link">API Info</a>
         </nav>
 
         <div class="header-actions">
-          <button
-            type="button"
-            id="unit-toggle-btn"
-            class="btn btn-primary"
-            aria-pressed="false"
-          >
-            Switch to °F
+          <button type="button" id="browse-all-btn" class="btn btn-primary">
+            Browse All
           </button>
         </div>
       </div>
@@ -52,157 +47,70 @@
 
     <main id="main-content" class="container main-layout">
       <section class="hero-section" aria-labelledby="hero-heading">
-        <div class="hero-copy">
-          <p class="hero-kicker">Open-Meteo Public Telemetry · Real-Time Forecast</p>
-          <h1 id="hero-heading" class="hero-title">
-            Global atmospheric conditions, validated before every fetch.
-          </h1>
-          <p class="hero-subtitle">
-            Query worldwide meteorological stations by city name or exact geographic
-            coordinates. Every request enforces client-side validation, supports instant
-            cancellation, and renders safely through DocumentFragment nodes.
-          </p>
-        </div>
+        <p class="hero-kicker">Multiverse Character Directory · Public REST Catalog</p>
+        <h1 id="hero-heading" class="hero-title">
+          Explore every recorded Rick and Morty character across dimensions.
+        </h1>
+        <p class="hero-subtitle">
+          Filter by character name and life status with strict pre-fetch input validation,
+          automatic stale-request cancellation via AbortController, and safe DOM card rendering.
+        </p>
       </section>
 
-      <section
-        id="search-section"
-        class="query-panel"
-        aria-labelledby="query-heading"
-      >
+      <section id="search-section" class="query-panel" aria-labelledby="query-heading">
         <div class="query-panel-head">
-          <h2 id="query-heading" class="section-heading">Station Query</h2>
-          <div class="mode-switch" role="tablist" aria-label="Search mode">
-            <button
-              type="button"
-              role="tab"
-              id="mode-city-tab"
-              class="mode-tab is-active"
-              aria-selected="true"
-              aria-controls="city-fields"
-              data-mode="city"
-            >
-              City Search
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="mode-coords-tab"
-              class="mode-tab"
-              aria-selected="false"
-              aria-controls="coords-fields"
-              data-mode="coords"
-            >
-              Coordinates
-            </button>
-          </div>
+          <h2 id="query-heading" class="section-heading">Character Search</h2>
+          <p class="endpoint-note">
+            Endpoint: <code>https://rickandmortyapi.com/api/character</code>
+          </p>
         </div>
 
-        <form id="weather-form" class="query-form" novalidate>
-          <div id="city-fields" class="field-group-grid" role="tabpanel" aria-labelledby="mode-city-tab">
+        <form id="character-form" class="query-form" novalidate>
+          <div class="field-group-grid">
             <div class="field-control field-span-wide">
-              <label for="city-input" class="field-label">City or Location Name</label>
+              <label for="name-input" class="field-label">Character Name</label>
               <input
-                id="city-input"
-                name="city"
+                id="name-input"
+                name="name"
                 type="text"
                 class="text-input"
-                placeholder="e.g., Tokyo, Reykjavik, Zurich"
+                placeholder="e.g., Rick Sanchez, Morty, Summer, Birdperson"
                 autocomplete="off"
                 spellcheck="false"
-                aria-describedby="city-hint"
+                aria-describedby="name-hint"
                 aria-invalid="false"
               />
-              <p id="city-hint" class="field-hint">
-                2–60 characters. Letters, spaces, hyphens, apostrophes, periods, and commas only.
+              <p id="name-hint" class="field-hint">
+                2–40 characters (letters, numbers, spaces, periods, hyphens, apostrophes). Optional
+                when a status is chosen.
               </p>
             </div>
 
             <div class="field-control">
-              <label for="limit-input" class="field-label">Max Stations (1–12)</label>
-              <input
-                id="limit-input"
-                name="limit"
-                type="number"
-                class="text-input mono-input"
-                min="1"
-                max="12"
-                step="1"
-                value="6"
-                aria-describedby="limit-hint"
+              <label for="status-select" class="field-label">Life Status</label>
+              <select
+                id="status-select"
+                name="status"
+                class="text-input select-input"
+                aria-describedby="status-hint"
                 aria-invalid="false"
-              />
-              <p id="limit-hint" class="field-hint">Integer between 1 and 12.</p>
-            </div>
-          </div>
-
-          <div
-            id="coords-fields"
-            class="field-group-grid is-hidden"
-            role="tabpanel"
-            aria-labelledby="mode-coords-tab"
-          >
-            <div class="field-control">
-              <label for="lat-input" class="field-label">Latitude (-90 to 90)</label>
-              <input
-                id="lat-input"
-                name="latitude"
-                type="number"
-                class="text-input mono-input"
-                min="-90"
-                max="90"
-                step="any"
-                placeholder="35.6762"
-                aria-describedby="lat-hint"
-                aria-invalid="false"
-              />
-              <p id="lat-hint" class="field-hint">Decimal degrees from -90 to +90.</p>
-            </div>
-
-            <div class="field-control">
-              <label for="lon-input" class="field-label">Longitude (-180 to 180)</label>
-              <input
-                id="lon-input"
-                name="longitude"
-                type="number"
-                class="text-input mono-input"
-                min="-180"
-                max="180"
-                step="any"
-                placeholder="139.6503"
-                aria-describedby="lon-hint"
-                aria-invalid="false"
-              />
-              <p id="lon-hint" class="field-hint">Decimal degrees from -180 to +180.</p>
-            </div>
-
-            <div class="field-control">
-              <label for="days-input" class="field-label">Forecast Horizon (1–14 days)</label>
-              <input
-                id="days-input"
-                name="days"
-                type="number"
-                class="text-input mono-input"
-                min="1"
-                max="14"
-                step="1"
-                value="5"
-                aria-describedby="days-hint"
-                aria-invalid="false"
-              />
-              <p id="days-hint" class="field-hint">Daily outlook between 1 and 14 days.</p>
+              >
+                <option value="">Any status (name required)</option>
+                <option value="alive">Alive</option>
+                <option value="dead">Dead</option>
+                <option value="unknown">Unknown</option>
+              </select>
+              <p id="status-hint" class="field-hint">
+                Select a status to filter or search without a name.
+              </p>
             </div>
           </div>
 
           <div class="form-actions">
             <button type="submit" id="submit-btn" class="btn btn-primary">
-              Fetch Weather
+              Search Characters
             </button>
-            <button
-              type="button"
-              id="cancel-btn"
-              class="btn btn-secondary is-hidden"
-            >
+            <button type="button" id="cancel-btn" class="btn btn-secondary is-hidden">
               Cancel Request
             </button>
             <button type="button" id="clear-btn" class="btn btn-ghost">
@@ -219,30 +127,30 @@
           ></div>
         </form>
 
-        <div id="presets-section" class="presets-bar" aria-label="Sample queries">
-          <span class="presets-label">Quick Queries:</span>
+        <div class="presets-bar" aria-label="Sample searches">
+          <span class="presets-label">Quick Filters:</span>
           <div class="presets-list">
-            <button type="button" class="preset-btn" data-preset-city="Reykjavik">
-              Reykjavik
+            <button type="button" class="preset-btn" data-preset-name="Rick" data-preset-status="">
+              Rick
             </button>
-            <button type="button" class="preset-btn" data-preset-city="Tokyo">
-              Tokyo
+            <button type="button" class="preset-btn" data-preset-name="Morty" data-preset-status="alive">
+              Alive Mortys
             </button>
-            <button type="button" class="preset-btn" data-preset-city="Zurich">
-              Zurich
+            <button type="button" class="preset-btn" data-preset-name="" data-preset-status="dead">
+              All Dead
             </button>
-            <button type="button" class="preset-btn" data-preset-city="Nairobi">
-              Nairobi
+            <button type="button" class="preset-btn" data-preset-name="" data-preset-status="unknown">
+              Status: Unknown
+            </button>
+            <button type="button" class="preset-btn" data-preset-name="Summer" data-preset-status="">
+              Summer
             </button>
             <button
               type="button"
               class="preset-btn"
-              data-preset-lat="64.1466"
-              data-preset-lon="-21.9426"
+              data-preset-name="DimensionZ999"
+              data-preset-status=""
             >
-              64.15°N, 21.94°W
-            </button>
-            <button type="button" class="preset-btn" data-preset-city="Zyxwvutland">
               Test 404 Query
             </button>
           </div>
@@ -252,7 +160,7 @@
       <section id="results-section" class="results-section" aria-labelledby="results-heading">
         <div class="results-header">
           <div>
-            <h2 id="results-heading" class="section-heading">Atmospheric Stations</h2>
+            <h2 id="results-heading" class="section-heading">Character Directory</h2>
             <p
               id="status-live"
               class="status-line"
@@ -260,7 +168,7 @@
               aria-live="polite"
               aria-atomic="true"
             >
-              Ready to query Open-Meteo stations.
+              Ready to query the Rick and Morty character catalog.
             </p>
           </div>
           <p id="results-meta" class="results-meta"></p>
@@ -269,42 +177,51 @@
         <div id="state-panel" class="state-panel is-hidden" aria-live="polite"></div>
 
         <div id="results-grid" class="cards-grid" aria-busy="false"></div>
+
+        <nav id="pagination-bar" class="pagination-bar is-hidden" aria-label="Character pages">
+          <button type="button" id="prev-page-btn" class="btn btn-ghost">
+            Previous Page
+          </button>
+          <span id="page-indicator" class="page-indicator"></span>
+          <button type="button" id="next-page-btn" class="btn btn-ghost">
+            Next Page
+          </button>
+        </nav>
       </section>
 
-      <section id="reference-section" class="reference-section" aria-labelledby="reference-heading">
-        <h2 id="reference-heading" class="section-heading">Input Validation &amp; Request Rules</h2>
+      <section id="rules-section" class="reference-section" aria-labelledby="rules-heading">
+        <h2 id="rules-heading" class="section-heading">Validation &amp; Architecture Guarantees</h2>
         <div class="rules-grid">
           <article class="rule-card">
-            <h3 class="rule-title">City Query Rules</h3>
+            <h3 class="rule-title">Pre-Fetch Input Validation</h3>
             <p class="rule-body">
-              Rejects empty or whitespace-only inputs, strings shorter than 2 characters or longer
-              than 60 characters, and symbols or numbers outside Unicode letters, spaces, hyphens,
-              apostrophes, periods, and commas.
+              Rejects blank submissions when no status is selected, character names shorter than 2
+              characters or over 40 characters, and unsupported symbols before any network call runs.
             </p>
           </article>
           <article class="rule-card">
-            <h3 class="rule-title">Range Boundaries</h3>
+            <h3 class="rule-title">AbortController &amp; Async States</h3>
             <p class="rule-body">
-              Max station count must be an integer from 1 to 12. Coordinate mode enforces finite
-              latitude (-90 to 90), finite longitude (-180 to 180), and forecast horizon (1 to 14
-              days).
+              Cancels stale in-flight requests automatically when new queries or page changes begin,
+              and surfaces distinct states for loading, HTTP 404 no-results, and network/API errors.
             </p>
           </article>
           <article class="rule-card">
-            <h3 class="rule-title">Abort &amp; Error Recovery</h3>
+            <h3 class="rule-title">Safe DocumentFragment Rendering</h3>
             <p class="rule-body">
-              Active requests use AbortController to cancel stale or user-aborted fetches cleanly,
-              separating HTTP 404/no-results, API parameter errors, and offline network failures.
+              Constructs every portrait card, status badge, species field, and origin label using
+              createElement, textContent, and DocumentFragment with zero innerHTML interpolation.
             </p>
           </article>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer">
+    <footer id="footer-section" class="site-footer">
       <div class="container footer-inner">
         <p class="footer-note">
-          Atmos Atlas · Data sourced live from Open-Meteo Geocoding &amp; Weather Forecast APIs.
+          Rick and Morty Character Explorer · Powered exclusively by
+          <a class="footer-link" href="https://rickandmortyapi.com/api/character" target="_blank" rel="noopener noreferrer">rickandmortyapi.com/api/character</a>.
         </p>
         <p class="footer-note">
           Built with semantic HTML5, CSS3 Grid, and Vanilla JavaScript.
